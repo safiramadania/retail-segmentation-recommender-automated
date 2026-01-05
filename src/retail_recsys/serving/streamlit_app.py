@@ -7,9 +7,6 @@ import yaml
 
 from retail_recsys.models.word2vec import load_word2vec
 from retail_recsys.models.recommend import (
-    build_customer_product_frequency,
-    build_last_basket_per_customer,
-    build_product_meta,
     get_customer_history,
     get_customer_last_basket,
     get_top_frequent_items,
