@@ -1,0 +1,8 @@
+raw:
+  source: gdrive
+  gdrive_file_id: "1PzA8YuXSg9ujd5aeUEtOO2bWThj9B6qJ"
+  output_path: "data/raw/online_retail.csv"
+
+processed:
+  output_path: "data/processed/transactions.parquet"
+  format: "parquet"

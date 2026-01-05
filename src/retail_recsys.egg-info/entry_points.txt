@@ -1,0 +1,2 @@
+[console_scripts]
+retail-recsys = retail_recsys.cli:app

@@ -1,0 +1,17 @@
+pandas
+numpy
+scikit-learn
+gensim
+pyyaml
+typer
+joblib
+
+[data]
+gdown
+
+[demo]
+streamlit
+
+[dev]
+pytest
+ruff

@@ -1,0 +1,28 @@
+data_path: "data/processed/transactions.parquet"
+
+segmentation:
+  artifacts_dir: "artifacts/segmentation"
+
+w2v:
+  min_items_per_invoice: 2
+  dedup_within_invoice: false
+
+  vector_size: 100
+  window: 5
+  min_count: 2
+  workers: 4
+  sg: 1
+  negative: 10
+  epochs: 30
+  seed: 42
+
+recs:
+  topn: 10
+  per_anchor_candidates: 30
+  min_support: 5
+  n_top_fav: 3
+  min_fav_count: 2
+  fav_anchor_weight: 1.2
+
+artifacts_dir: "artifacts/recommender"
+outputs_dir: "reports/recommender"
