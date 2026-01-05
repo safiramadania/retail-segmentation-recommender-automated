@@ -185,6 +185,71 @@ def train_recommender(config: str = "configs/recommender.yaml"):
     typer.echo(f"Saved recommender artifacts -> {art_dir}")
     typer.echo(f"Saved reports -> {out_dir}")
 
+@app.command("recommend")
+def recommend(
+    customer_id: int = typer.Option(..., "--customer-id", "-c"),
+    k: int = typer.Option(10, "--k", "-k"),
+    config: str = typer.Option("configs/recommender.yaml", "--config"),
+    save_csv: str | None = typer.Option(None, "--save-csv"),
+):
+
+    cfg = load_yaml(config)
+
+    # Load processed transactions
+    df = read_df(cfg["data_path"])
+    df["StockCode"] = df["StockCode"].astype(str)
+
+    # Load segmentation artifact (cluster per customer)
+    seg_art = Path(cfg["segmentation"]["artifacts_dir"])
+    rfm_df_path = seg_art / "rfm_with_cluster.parquet"
+    if not rfm_df_path.exists():
+        raise FileNotFoundError(
+            f"Missing segmentation artifact: {rfm_df_path}. Run: retail-recsys train-segmentation"
+        )
+    rfm_df = pd.read_parquet(rfm_df_path)
+
+    # Load recommender artifacts
+    art_dir = Path(cfg["artifacts_dir"])
+    w2v_path = art_dir / "w2v.model"
+    if not w2v_path.exists():
+        raise FileNotFoundError(
+            f"Missing recommender artifact: {w2v_path}. Run: retail-recsys train-recommender"
+        )
+
+    w2v = load_word2vec(w2v_path)
+    product_meta = pd.read_parquet(art_dir / "product_meta.parquet").set_index("StockCode")
+    last_basket_df = pd.read_parquet(art_dir / "last_basket.parquet")
+    cust_freq = pd.read_parquet(art_dir / "cust_prod_freq.parquet")
+
+    rec_cfg = cfg["recs"]
+
+    recs = recommend_for_customer_freq_aware(
+        customer_id=int(customer_id),
+        df_source=df,
+        rfm_df=rfm_df,
+        last_basket_df=last_basket_df,
+        wv=w2v.wv,
+        product_meta=product_meta,
+        cust_prod_freq=cust_freq,
+        topn=int(k),
+        per_anchor_candidates=rec_cfg["per_anchor_candidates"],
+        min_support=rec_cfg["min_support"],
+        n_top_fav=rec_cfg["n_top_fav"],
+        min_fav_count=rec_cfg["min_fav_count"],
+        fav_anchor_weight=rec_cfg["fav_anchor_weight"],
+    )
+
+    if recs is None or recs.empty:
+        typer.echo("No recommendations (cold start / filtered out).")
+        raise typer.Exit(code=0)
+
+    typer.echo(recs.to_string(index=False))
+
+    if save_csv:
+        out_path = Path(save_csv)
+        ensure_dir(out_path.parent)
+        recs.to_csv(out_path, index=False)
+        typer.echo(f"\nSaved -> {out_path}")
 
 @app.command("eval")
 def eval_recommender(k: int = typer.Option(10, "--k"), config: str = "configs/recommender.yaml"):

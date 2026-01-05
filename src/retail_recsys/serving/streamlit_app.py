@@ -3,7 +3,6 @@ from pathlib import Path
 import pandas as pd
 import streamlit as st
 import yaml
-import joblib
 
 from retail_recsys.models.word2vec import load_word2vec
 from retail_recsys.models.recommend import recommend_for_customer_freq_aware
